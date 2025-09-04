@@ -76,6 +76,35 @@ The codebase has 4 main components:
 The components have different requirements w.r.t. both hardware and software. They have been tested on Windows 10 and Ubuntu Linux 22.04. Instructions for setting up and running each of them are found in the sections below.
 
 
+## Local UI (Windows): 照片3D可视化
+
+For users who prefer a simple end-to-end workflow on Windows, this repository includes a lightweight desktop UI `gaussian_ui.py` to run the whole pipeline without typing commands. It wraps image resizing, COLMAP conversion and training into a single guided flow with live logs and a progress bar.
+
+### Prerequisites
+- Python environment created from this repo (see Optimizer setup below)
+- ImageMagick (for `mogrify`) to resize images
+- COLMAP (on PATH, or the `.bat` launcher on Windows available to the system)
+- Optional: WSL. The UI auto-detects WSL availability and falls back to native commands when unavailable.
+
+### Start the UI
+- Run `python gaussian_ui.py` in the repository root (Windows desktop app using Tkinter)
+
+### Workflow in the UI
+1) Select a folder containing photos. The UI will copy images into `<folder>/input`.
+2) Resize images (default `800x800`) using `mogrify` to reduce VRAM and speed up training.
+3) Run COLMAP conversion (calls `convert.py`) to create the expected dataset layout:
+  - `<folder>/images` (undistorted images)
+  - `<folder>/sparse/0/{cameras.bin, images.bin, points3D.bin}`
+  - Optional: `images_2/4/8` if multi-resolution is enabled
+4) Start training (calls `train.py`), with live logs and progress estimation (parsed from `iter a/b`).
+5) Models are saved under `output/model_YYYYMMDD_HHMMSS/`.
+
+### Notes
+- If the system shows `wsl: not found`, uncheck “Use WSL” in the UI; it will run everything natively on Windows.
+- The UI intentionally keeps the training loop focused and does not bundle the viewer button. For real-time viewing, use the standard SIBR viewer section below (or render images via `render.py`).
+- For higher quality, consider longer training (e.g., 7k or 30k iterations) and higher input resolutions if VRAM allows. Exposure compensation, anti-aliasing, depth regularization and accelerated training remain available via command-line flags should you need them.
+
+
 
 
 ## Optimizer
